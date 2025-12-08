@@ -5,7 +5,10 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/spf13/viper"
+
 	"sub_service/pkg/db"
+	"sub_service/internal/middleware"
+	"sub_service/internal/subscription"
 )
 
 func loadConfig() map[string]string {
@@ -39,9 +42,13 @@ func main() {
 	defer postgres.Pool.Close()
 
 	r := gin.Default()
+	r.Use(middleware.Logger())
 	r.GET("/ping", func(c *gin.Context) {
 		c.JSON(200, gin.H{"msg": "pong"})
 	})
+	repo := subscription.NewRepository(postgres.Pool)
+	handler := subscription.NewHandler(repo)
+	handler.RegisterRoutes(r)
 
 	log.Println("Server running on port 8080")
 	if err := r.Run(":8080"); err != nil {
