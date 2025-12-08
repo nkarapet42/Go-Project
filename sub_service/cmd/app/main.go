@@ -9,37 +9,35 @@ package main
 
 import (
 	"log"
+	"os"
 
+	"github.com/joho/godotenv"
 	"github.com/gin-gonic/gin"
-	"github.com/spf13/viper"
 
-	"sub_service/pkg/db"
 	"sub_service/internal/middleware"
 	"sub_service/internal/subscription"
+	"sub_service/pkg/db"
+
+	_ "sub_service/docs"
 
 	swaggerFiles "github.com/swaggo/files"
 	ginSwagger "github.com/swaggo/gin-swagger"
-	_ "sub_service/docs"
 )
 
 func loadConfig() map[string]string {
-	viper.SetConfigName("config")
-	viper.SetConfigType("yaml")
-	viper.AddConfigPath("config")
-
-	if err := viper.ReadInConfig(); err != nil {
-		log.Fatal("Error loading config file:", err)
+	err := godotenv.Load(".env")
+	if err != nil {
+		log.Println("Error loading .env file")
 	}
 
 	cfg := map[string]string{
-		"host":     viper.GetString("database.host"),
-		"port":     viper.GetString("database.port"),
-		"user":     viper.GetString("database.user"),
-		"password": viper.GetString("database.password"),
-		"dbname":   viper.GetString("database.dbname"),
-		"sslmode":  viper.GetString("database.sslmode"),
+		"host":     os.Getenv("POSTGRES_HOST"),
+		"port":     os.Getenv("5432"),
+		"user":     os.Getenv("POSTGRES_USER"),
+		"password": os.Getenv("POSTGRES_PASSWORD"),
+		"dbname":   os.Getenv("POSTGRES_DB"),
+		"sslmode":  os.Getenv("POSTGRES_SSLMODE"),
 	}
-
 	return cfg
 }
 
