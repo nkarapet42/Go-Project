@@ -1,3 +1,10 @@
+// @title Subscription Service API
+// @version 1.0
+// @description REST API for managing user subscriptions
+
+// @host localhost:8080
+// @BasePath /
+
 package main
 
 import (
@@ -9,6 +16,10 @@ import (
 	"sub_service/pkg/db"
 	"sub_service/internal/middleware"
 	"sub_service/internal/subscription"
+
+	swaggerFiles "github.com/swaggo/files"
+	ginSwagger "github.com/swaggo/gin-swagger"
+	_ "sub_service/docs"
 )
 
 func loadConfig() map[string]string {
@@ -43,6 +54,7 @@ func main() {
 
 	r := gin.Default()
 	r.Use(middleware.Logger())
+	r.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerFiles.Handler))
 	r.GET("/ping", func(c *gin.Context) {
 		c.JSON(200, gin.H{"msg": "pong"})
 	})

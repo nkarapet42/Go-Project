@@ -28,6 +28,16 @@ func (h *Handler) RegisterRoutes(r *gin.Engine) {
 	group.GET("/total", h.Total)
 }
 
+// Create Subscription
+// @Summary Create subscription
+// @Description Creates a new subscription
+// @Tags Subscriptions
+// @Accept  json
+// @Produce  json
+// @Param subscription body subscription.CreateSubscriptionDTO true "Subscription"
+// @Success 201 {object} subscription.Subscription
+// @Failure 400 {object} map[string]string
+// @Router /subscriptions/ [post]
 func (h *Handler) Create(c *gin.Context) {
 	var dto CreateSubscriptionDTO
 	if err := c.ShouldBindJSON(&dto); err != nil {
@@ -69,6 +79,15 @@ func (h *Handler) Create(c *gin.Context) {
 	c.JSON(http.StatusCreated, s)
 }
 
+// Get Subscription by ID
+// @Summary Get subscription
+// @Description Returns subscription by ID
+// @Tags Subscriptions
+// @Produce  json
+// @Param id path string true "Subscription ID"
+// @Success 200 {object} subscription.Subscription
+// @Failure 404 {object} map[string]string
+// @Router /subscriptions/{id} [get]
 func (h *Handler) GetByID(c *gin.Context) {
 	id, err := uuid.Parse(c.Param("id"))
 	if err != nil {
@@ -85,6 +104,15 @@ func (h *Handler) GetByID(c *gin.Context) {
 	c.JSON(http.StatusOK, s)
 }
 
+// Update Subscription
+// @Summary Update subscription
+// @Tags Subscriptions
+// @Accept json
+// @Produce json
+// @Param id path string true "Subscription ID"
+// @Param subscription body subscription.UpdateSubscriptionDTO true "Subscription"
+// @Success 200 {object} subscription.Subscription
+// @Router /subscriptions/{id} [put]
 func (h *Handler) Update(c *gin.Context) {
 	id, err := uuid.Parse(c.Param("id"))
 	if err != nil {
@@ -144,6 +172,12 @@ func (h *Handler) Update(c *gin.Context) {
 	c.JSON(http.StatusOK, s)
 }
 
+// Delete Subscription
+// @Summary Delete subscription
+// @Tags Subscriptions
+// @Param id path string true "Subscription ID"
+// @Success 200 {object} map[string]string
+// @Router /subscriptions/{id} [delete]
 func (h *Handler) Delete(c *gin.Context) {
 	id, err := uuid.Parse(c.Param("id"))
 	if err != nil {
@@ -159,6 +193,14 @@ func (h *Handler) Delete(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"status": "deleted"})
 }
 
+// List Subscriptions
+// @Summary List subscriptions
+// @Tags Subscriptions
+// @Produce json
+// @Param user_id query string false "User ID"
+// @Param service_name query string false "Service Name"
+// @Success 200 {array} subscription.Subscription
+// @Router /subscriptions/ [get]
 func (h *Handler) List(c *gin.Context) {
 	userID := c.Query("user_id")
 	serviceName := c.Query("service_name")
@@ -172,6 +214,16 @@ func (h *Handler) List(c *gin.Context) {
 	c.JSON(http.StatusOK, items)
 }
 
+// Total subscription cost
+// @Summary Calculate total cost for period
+// @Tags Subscriptions
+// @Produce json
+// @Param user_id query string false "User ID"
+// @Param service_name query string false "Service Name"
+// @Param from query string true "From (MM-YYYY)"
+// @Param to query string true "To (MM-YYYY)"
+// @Success 200 {object} map[string]int
+// @Router /subscriptions/total [get]
 func (h *Handler) Total(c *gin.Context) {
 	userID := c.Query("user_id")
 	serviceName := c.Query("service_name")
